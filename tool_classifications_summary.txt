@@ -1,0 +1,72 @@
+================================================================================
+MECHANICAL TOOLS DATASET - TOOL CLASSIFICATIONS
+Dataset: salmaneunus/mechanical-tools-dataset
+================================================================================
+
+RAW CLASSIFICATIONS FOUND (11 total):
+  1. Gasoline Can         - 456 images
+  2. Hammer               - 787 images
+  3. Pebbels              - 629 images
+  4. Pliers               - 371 images
+  5. Rope                 - 705 images
+  6. Screw Driver         - 1,084 images
+  7. Tool box             - 427 images
+  8. Toolbox              - 482 images
+  9. Wrench               - 1,137 images
+ 10. pebbel               - 599 images
+ 11. pliers               - 397 images
+
+================================================================================
+UNIQUE TOOL TYPES (accounting for naming variations):
+================================================================================
+
+When normalized, there are 8 unique tool types:
+
+  1. GASOLINE CAN
+     - Variations: "Gasoline Can"
+     - Total images: 456
+
+  2. HAMMER
+     - Variations: "Hammer"
+     - Total images: 787
+
+  3. PEBBLE/PEBBELS
+     - Variations: "Pebbels", "pebbel"
+     - Total images: 1,228 (629 + 599)
+
+  4. PLIERS
+     - Variations: "Pliers", "pliers"
+     - Total images: 768 (371 + 397)
+
+  5. ROPE
+     - Variations: "Rope"
+     - Total images: 705
+
+  6. SCREW DRIVER
+     - Variations: "Screw Driver"
+     - Total images: 1,084
+
+  7. TOOL BOX/TOOLBOX
+     - Variations: "Tool box", "Toolbox"
+     - Total images: 909 (427 + 482)
+
+  8. WRENCH
+     - Variations: "Wrench"
+     - Total images: 1,137
+
+================================================================================
+TOTAL STATISTICS:
+================================================================================
+Total unique tool types: 8
+Total images in dataset: 7,074
+Average images per tool: ~884
+
+================================================================================
+NOTE FOR MODEL MAPPING:
+================================================================================
+Your CNN model outputs 26 classes, but this dataset contains 8 unique tool types.
+You may need to:
+1. Map the 8 tool types to your 26-class model
+2. Check if your model was trained on a different dataset
+3. Verify the class indices in your model match these tool names
+

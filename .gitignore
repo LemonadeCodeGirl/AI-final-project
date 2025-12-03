@@ -1,0 +1,45 @@
+# === Python virtual environments ===
+venv/
+env/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# === Python cache ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# === Environment variables ===
+.env
+.env.local
+
+# === User uploads and data ===
+uploads/*
+!uploads/.gitkeep
+memory/*
+!memory/.gitkeep
+
+# === OS files ===
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# === Large data files (uncomment if you don't want to track these) ===
+# data/MNIST/raw/*.gz
+# data/MNIST/raw/*-ubyte
+# tool_cnn_weights.pth

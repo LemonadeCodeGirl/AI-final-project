@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+  <script>
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    function renderMarkdown(text) {
+      if (!text) return '';
+      // Convert markdown to HTML
+      let html = escapeHtml(text);
+      // Split into lines for processing
+      const lines = html.split('\n');
+      const processedLines = [];
+      let inList = false;
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        // Check for bullet points (- or * at start of line)
+        const bulletMatch = line.match(/^[\s]*[-*]\s+(.+)$/);
+        // Check for numbered lists
+        const numberMatch = line.match(/^[\s]*\d+\.\s+(.+)$/);
+        
+        if (bulletMatch || numberMatch) {
+          if (!inList) {
+            processedLines.push('<ul>');
+            inList = true;
+          }
+          const content = bulletMatch ? bulletMatch[1] : numberMatch[1];
+          processedLines.push(`<li>${content}</li>`);
+        } else {
+          if (inList) {
+            processedLines.push('</ul>');
+            inList = false;
+          }
+          processedLines.push(line);
+        }
+      }
+      
+      if (inList) {
+        processedLines.push('</ul>');
+      }
+      
+      html = processedLines.join('\n');
+      // Convert **bold** to <strong>bold</strong>
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      // Convert line breaks
+      html = html.replace(/\n/g, '<br>');
+      return html;
+    }
+    
+    function loadConversation() {
+      // Load recent conversations from the backend API
+      fetch("/api/memory")
+        .then((response) => response.json())
+        .then((data) => {
+          const conversations = document.getElementById("conversations");
+          conversations.innerHTML = "";
+          if (!data.ok || !Array.isArray(data.conversations) || data.conversations.length === 0) {
+            conversations.innerHTML = '<div style="text-align: center; padding: 40px; color: #666;"><p>No conversations yet. Start a conversation below!</p></div>';
+            return;
+          }
+
+          conversations.innerHTML = data.conversations
+            .map(
+              (conversation) => `
+          <div class="message user-message">
+            <div class="message-content">
+              <div class="message-text">${escapeHtml(conversation.prompt || '')}</div>
+            </div>
+          </div>
+          <div class="message ai-message">
+            <div class="message-content">
+              <div class="message-text">${renderMarkdown(conversation.gemini_response || '')}</div>
+            </div>
+          </div>`
+            )
+            .join("");
+        })
+        .catch((err) => {
+          console.error("Error loading conversations:", err);
+        });
+    }
+    
+    function clearConversationHistory() {
+      if (!confirm("Are you sure you want to clear all conversation history? This action cannot be undone.")) {
+        return;
+      }
+      
+      fetch("/api/memory", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.ok) {
+            // Clear the UI
+            const conversations = document.getElementById("conversations");
+            conversations.innerHTML = '<div style="text-align: center; padding: 40px; color: #666;"><p>No conversations yet. Start a conversation below!</p></div>';
+          } else {
+            alert("Error clearing conversation history: " + (data.error || "Unknown error"));
+          }
+        })
+        .catch((err) => {
+          console.error("Error clearing conversations:", err);
+          alert("Error clearing conversation history. Please try again.");
+        });
+    }
+
+    loadConversation();
+  </script>
+
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BuildBot - Your Personal AI Building Assistant</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div id="navbar">
+      <img
+        src="{{ url_for('static', filename='images/smallRobot.png') }}"
+        alt="BuildBot Logo"
+        id="navbar-logo-image"
+      />
+      <div id="navbar-text">
+        <h1 id="navbar-title">
+          BuildBot - Your Personal AI Building Assistant
+        </h1>
+        <p id="navbar-subtitle">
+          Welcome to BuildBot, your personal AI building assistant. BuildBot is
+          a tool that helps you build your dream home.
+        </p>
+      </div>
+    </div>
+
+    <div id="content">
+      <div id="intro">
+        <h1>What can I help you with?</h1>
+      </div>
+
+      <div id="upload">
+        <h3>Upload or take a photo of your materials</h3>
+
+        <!-- <div id="upload-section">
+                <button id="upload-button">Upload Image</button>
+                <button id="take-photo-button">Take Photo</button>
+            </div> -->
+
+        <!-- Drag and Drop Upload Area -->
+        <div id="drop-zone" class="drop-zone">
+          <div class="drop-zone-content">
+            <div class="upload-icon">📁</div>
+            <p class="drop-text">Drag & drop your image here</p>
+            <p class="or-text">or</p>
+            <button class="browse-btn" id="browse-btn">Browse Files</button>
+            <input
+              type="file"
+              id="file-input"
+              accept="image/*"
+              style="display: none"
+            />
+          </div>
+        </div>
+
+        <!-- Material Name Input -->
+        <div class="material-input">
+          <input type="text" id="material-name" placeholder="Enter query" />
+        </div>
+
+        <div id="info">
+          <p>
+            Example: a plank of wood, screws, metal bar, etc. or what do you
+            need help with?
+          </p>
+        </div>
+
+        <!-- Preview Area -->
+        <div id="preview-area" class="preview-area" style="display: none">
+          <h4>Preview:</h4>
+          <img id="preview-image" alt="Preview" />
+          <p id="file-info"></p>
+          <button id="remove-file" class="remove-btn">Remove</button>
+        </div>
+
+        <div id="buttons">
+          <button
+            id="process-button"
+            class="process-btn"
+            onclick="processFile()"
+          >
+            Process Image
+          </button>
+        </div>
+      </div>
+
+      <div id="conversations-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <h2 style="margin: 0; color: #023047; font-size: 1.5rem;">Conversation History</h2>
+          <button id="clear-history-btn" class="clear-history-btn" onclick="clearConversationHistory()">
+            Clear History
+          </button>
+        </div>
+        <div id="conversations" class="chat-container"></div>
+      </div>
+
+      <div id="conversation-text-area">
+        <form id="conversation-form">
+          <textarea
+            id="conversation-text"
+            placeholder="Enter your message"
+          ></textarea>
+          <button type="submit" id="send-button" onclick="loadConversation()">
+            Send
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div id="footer">
+      <p>Copyright 2025 BuildBot</p>
+    </div>
+    <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+  </body>
+</html>
